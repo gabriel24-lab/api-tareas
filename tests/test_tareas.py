@@ -3,6 +3,8 @@
 Cada prueba sigue el patrón: preparar datos -> hacer la petición -> comprobar.
 """
 
+from datetime import UTC, datetime, timedelta
+
 
 def crear(client, titulo="Comprar pan", descripcion=None):
     """Ayudante: crea una tarea y devuelve su JSON."""
@@ -33,6 +35,15 @@ def test_crear_tarea_devuelve_201_y_valores_por_defecto(client):
     assert datos["descripcion"] == "Integral"
     assert datos["completada"] is False
     assert "fecha_creacion" in datos
+
+
+def test_fecha_de_creacion_en_utc(client):
+    tarea = crear(client)
+
+    # El "Z" final indica UTC; fromisoformat lo convierte a una fecha con zona.
+    assert tarea["fecha_creacion"].endswith("Z")
+    fecha = datetime.fromisoformat(tarea["fecha_creacion"])
+    assert abs(datetime.now(UTC) - fecha) < timedelta(minutes=1)
 
 
 def test_crear_tarea_sin_descripcion(client):

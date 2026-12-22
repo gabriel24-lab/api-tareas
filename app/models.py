@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.database import Base
+from app.database import Base, FechaUTC, ahora_utc
 
 
 class TareaDB(Base):
@@ -19,4 +19,4 @@ class TareaDB(Base):
     titulo: Mapped[str] = mapped_column(String(100))
     descripcion: Mapped[str | None] = mapped_column(String(500))
     completada: Mapped[bool] = mapped_column(default=False)
-    fecha_creacion: Mapped[datetime] = mapped_column(default=datetime.now)
+    fecha_creacion: Mapped[datetime] = mapped_column(FechaUTC, default=ahora_utc)
