@@ -10,3 +10,10 @@ __pycache__/
 
 # Variables de entorno con datos secretos
 .env
+
+# Base de datos local (cada uno tiene la suya)
+*.db
+
+# Cachés de herramientas
+.pytest_cache/
+.ruff_cache/
