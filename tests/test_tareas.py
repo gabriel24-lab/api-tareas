@@ -3,6 +3,8 @@
 Cada prueba sigue el patrón: preparar datos -> hacer la petición -> comprobar.
 """
 
+from datetime import UTC, datetime, timedelta
+
 
 def crear(client, titulo="Comprar pan", descripcion=None):
     """Ayudante: crea una tarea y devuelve su JSON."""
@@ -33,6 +35,15 @@ def test_crear_tarea_devuelve_201_y_valores_por_defecto(client):
     assert datos["descripcion"] == "Integral"
     assert datos["completada"] is False
     assert "fecha_creacion" in datos
+
+
+def test_fecha_de_creacion_en_utc(client):
+    tarea = crear(client)
+
+    # El "Z" final indica UTC; fromisoformat lo convierte a una fecha con zona.
+    assert tarea["fecha_creacion"].endswith("Z")
+    fecha = datetime.fromisoformat(tarea["fecha_creacion"])
+    assert abs(datetime.now(UTC) - fecha) < timedelta(minutes=1)
 
 
 def test_crear_tarea_sin_descripcion(client):
@@ -98,6 +109,51 @@ def test_listar_tareas_filtra_por_estado(client):
 
     assert [t["id"] for t in completadas] == [hecha["id"]]
     assert [t["id"] for t in pendientes] == [pendiente["id"]]
+
+
+# --- Paginación y búsqueda ---------------------------------------------------
+
+
+def test_paginacion_con_limit_y_offset(client):
+    for numero in range(1, 6):
+        crear(client, titulo=f"Tarea {numero}")
+
+    pagina = client.get("/tareas", params={"limit": 2, "offset": 2}).json()
+
+    assert [t["titulo"] for t in pagina] == ["Tarea 3", "Tarea 4"]
+
+
+def test_por_defecto_devuelve_como_maximo_20(client):
+    for numero in range(25):
+        crear(client, titulo=f"Tarea {numero}")
+
+    assert len(client.get("/tareas").json()) == 20
+
+
+def test_limit_fuera_de_rango_devuelve_422(client):
+    assert client.get("/tareas", params={"limit": 0}).status_code == 422
+    assert client.get("/tareas", params={"limit": 101}).status_code == 422
+    assert client.get("/tareas", params={"offset": -1}).status_code == 422
+
+
+def test_buscar_en_titulo_y_descripcion_sin_distinguir_mayusculas(client):
+    crear(client, titulo="Comprar PAN")
+    crear(client, titulo="Ir al súper", descripcion="Comprar pan integral")
+    crear(client, titulo="Lavar el coche")
+
+    resultados = client.get("/tareas", params={"buscar": "pan"}).json()
+
+    assert [t["titulo"] for t in resultados] == ["Comprar PAN", "Ir al súper"]
+
+
+def test_buscar_y_filtrar_a_la_vez(client):
+    crear(client, titulo="Pan pendiente")
+    hecha = crear(client, titulo="Pan hecho")
+    client.patch(f"/tareas/{hecha['id']}/estado", json={"completada": True})
+
+    resultados = client.get("/tareas", params={"buscar": "pan", "completada": True}).json()
+
+    assert [t["titulo"] for t in resultados] == ["Pan hecho"]
 
 
 def test_obtener_tarea_por_id(client):

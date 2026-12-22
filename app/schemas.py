@@ -6,7 +6,38 @@ la documentación de /docs.
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+# --- Usuarios ----------------------------------------------------------------
+
+
+class UsuarioCrear(BaseModel):
+    """Datos para registrarse (POST /usuarios)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: EmailStr = Field(examples=["ana@example.com"])
+    password: str = Field(min_length=8, max_length=128, examples=["una-contraseña-larga"])
+
+
+class Usuario(BaseModel):
+    """Un usuario tal como lo devuelve la API (nunca incluye la contraseña)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    fecha_creacion: datetime
+
+
+class Token(BaseModel):
+    """Respuesta del inicio de sesión."""
+
+    access_token: str
+    token_type: str = "bearer"
+
+
+# --- Tareas ------------------------------------------------------------------
 
 
 class TareaEntrada(BaseModel):
