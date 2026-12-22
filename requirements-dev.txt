@@ -1,0 +1,4 @@
+# Herramientas solo para desarrollo (no las necesita la API para funcionar).
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.8
