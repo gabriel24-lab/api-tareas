@@ -1,0 +1,54 @@
+# Integración continua: GitHub ejecuta estas comprobaciones en cada Pull Request
+# y en cada push a develop o main. Si alguna falla, el PR se marca en rojo.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  calidad:
+    name: Estilo, pruebas y migraciones
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Instalar Python 3.13
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff - errores y estilo
+        run: ruff check .
+
+      - name: Ruff - formato
+        run: ruff format --check .
+
+      - name: Pruebas
+        run: pytest
+
+      - name: Migraciones - se aplican y coinciden con los modelos
+        env:
+          DATABASE_URL: sqlite:///./ci.db
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
+
+  docker:
+    name: La imagen de Docker se construye
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Construir la imagen
+        run: docker build -t api-tareas .

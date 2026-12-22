@@ -6,6 +6,10 @@ services:
       - "8000:8000"        # puerto de tu PC : puerto del contenedor
     volumes:
       - datos:/app/data    # la base de datos se guarda fuera del contenedor
+    environment:
+      # Se lee del archivo .env (que no se sube a Git). Si falta, Compose
+      # se niega a arrancar en vez de usar una clave insegura.
+      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY. Copia .env.example a .env y rellénalo}
 
 volumes:
   datos:                   # volumen con nombre: sobrevive aunque borres el contenedor

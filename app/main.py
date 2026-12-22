@@ -1,27 +1,22 @@
-"""Punto de entrada de la API: crea la aplicación y registra las rutas."""
+"""Punto de entrada de la API: crea la aplicación y registra las rutas.
 
-from contextlib import asynccontextmanager
+Las tablas no se crean aquí: las crea Alembic con `alembic upgrade head`.
+"""
 
 from fastapi import FastAPI
 
-from app.database import Base, engine
-from app.routers import tareas
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Se ejecuta al arrancar: crea las tablas si todavía no existen."""
-    Base.metadata.create_all(bind=engine)
-    yield
-
+from app.routers import tareas, usuarios
 
 app = FastAPI(
     title="API de Tareas",
-    version="0.1.0",
-    description="API para crear, consultar, actualizar y eliminar tareas.",
-    lifespan=lifespan,
+    version="0.2.0",
+    description=(
+        "API para gestionar tareas. Regístrate en `POST /usuarios`, "
+        "pulsa **Authorize** e inicia sesión con tu email y contraseña."
+    ),
 )
 
+app.include_router(usuarios.router)
 app.include_router(tareas.router)
 
 
