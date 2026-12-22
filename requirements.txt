@@ -1,0 +1,2 @@
+fastapi[standard]==0.168.3
+sqlalchemy==2.1.10
