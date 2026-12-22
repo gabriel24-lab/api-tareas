@@ -1,28 +1,23 @@
-from datetime import datetime
-from itertools import count
+"""Punto de entrada de la API: crea la aplicación y registra las rutas."""
 
 from fastapi import FastAPI
 
-from app.schemas import Tarea, TareaCrear
-app = FastAPI(title="API de Tareas", version="0.1.0")
-tareas: list[Tarea] = []
-contador_id = count(1)
+from app.routers import tareas
 
-@app.get("/")
+app = FastAPI(
+    title="API de Tareas",
+    version="0.1.0",
+    description="API para crear, consultar, actualizar y eliminar tareas.",
+)
+
+app.include_router(tareas.router)
+
+
+@app.get("/", tags=["General"])
 def inicio():
     return {"mensaje": "API de tareas funcionando"}
 
 
-@app.get("/info")
+@app.get("/info", tags=["General"])
 def info():
-    return {"nombre": "Api de tareas", "autor": "Gabriel"}
-
-@app.post("/tareas", status_code=201)
-def crear_tarea(datos: TareaCrear) -> Tarea:
-    tarea = Tarea(
-        id=next(contador_id),
-        fecha_creacion=datetime.now(),
-        **datos.model_dump(),
-    )
-    tareas.append(tarea)
-    return tarea
+    return {"nombre": "API de Tareas", "autor": "Gabriel"}
