@@ -91,12 +91,23 @@ def test_listar_tareas_vacio(client):
     assert respuesta.json() == []
 
 
-def test_listar_tareas_devuelve_todas_en_orden(client):
+def test_listar_tareas_devuelve_primero_las_mas_nuevas(client):
     crear(client, titulo="Primera")
     crear(client, titulo="Segunda")
+    crear(client, titulo="Tercera")
 
     titulos = [tarea["titulo"] for tarea in client.get("/tareas").json()]
-    assert titulos == ["Primera", "Segunda"]
+    assert titulos == ["Tercera", "Segunda", "Primera"]
+
+
+def test_editar_o_completar_una_tarea_no_cambia_su_posicion(client):
+    antigua = crear(client, titulo="Antigua")
+    crear(client, titulo="Nueva")
+    client.put(f"/tareas/{antigua['id']}", json={"titulo": "Antigua editada"})
+    client.patch(f"/tareas/{antigua['id']}/estado", json={"completada": True})
+
+    titulos = [tarea["titulo"] for tarea in client.get("/tareas").json()]
+    assert titulos == ["Nueva", "Antigua editada"]
 
 
 def test_listar_tareas_filtra_por_estado(client):
@@ -120,7 +131,8 @@ def test_paginacion_con_limit_y_offset(client):
 
     pagina = client.get("/tareas", params={"limit": 2, "offset": 2}).json()
 
-    assert [t["titulo"] for t in pagina] == ["Tarea 3", "Tarea 4"]
+    # Orden: 5, 4, 3, 2, 1. Saltando 2 quedan la 3 y la 2.
+    assert [t["titulo"] for t in pagina] == ["Tarea 3", "Tarea 2"]
 
 
 def test_por_defecto_devuelve_como_maximo_20(client):
@@ -143,7 +155,7 @@ def test_buscar_en_titulo_y_descripcion_sin_distinguir_mayusculas(client):
 
     resultados = client.get("/tareas", params={"buscar": "pan"}).json()
 
-    assert [t["titulo"] for t in resultados] == ["Comprar PAN", "Ir al súper"]
+    assert [t["titulo"] for t in resultados] == ["Ir al súper", "Comprar PAN"]
 
 
 def test_buscar_y_filtrar_a_la_vez(client):

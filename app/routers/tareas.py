@@ -55,7 +55,7 @@ def listar_tareas(
     limit: Annotated[int, Query(ge=1, le=100, description="Cuántas tareas devolver")] = 20,
     offset: Annotated[int, Query(ge=0, description="Cuántas tareas saltar")] = 0,
 ):
-    """Lista tus tareas, con filtros opcionales y paginación.
+    """Lista tus tareas, de la más nueva a la más antigua, con filtros y paginación.
 
     Ejemplo: /tareas?buscar=pan&completada=false&limit=10&offset=20
     devuelve las tareas pendientes que contienen "pan", de la 21 a la 30.
@@ -68,7 +68,8 @@ def listar_tareas(
         consulta = consulta.where(
             or_(TareaDB.titulo.ilike(patron), TareaDB.descripcion.ilike(patron))
         )
-    consulta = consulta.order_by(TareaDB.id).limit(limit).offset(offset)
+    # Los id nunca se reutilizan, así que un id mayor siempre es una tarea más nueva.
+    consulta = consulta.order_by(TareaDB.id.desc()).limit(limit).offset(offset)
     return sesion.scalars(consulta).all()
 
 
