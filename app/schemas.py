@@ -41,6 +41,9 @@ class TareaEstado(BaseModel):
 class Tarea(BaseModel):
     """Una tarea tal como la devuelve la API."""
 
+    # Permite crear este esquema a partir de un objeto de SQLAlchemy (TareaDB).
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     titulo: str
     descripcion: str | None
