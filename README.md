@@ -16,6 +16,8 @@ Api-tareas/
 ├── tests/
 │   ├── conftest.py      # Prepara una base de datos en memoria para cada prueba
 │   └── test_tareas.py   # Pruebas de todas las rutas
+├── Dockerfile           # Receta de la imagen de Docker
+├── compose.yaml         # Arranque con Docker Compose
 ├── pyproject.toml       # Configuración de pytest y Ruff
 ├── requirements.txt     # Dependencias de la API
 └── requirements-dev.txt # Dependencias de desarrollo (pytest, Ruff)
@@ -58,6 +60,27 @@ fastapi dev app/main.py
 ```
 
 Después abre http://127.0.0.1:8000/docs. La base de datos `tareas.db` se crea sola al arrancar, en la carpeta desde la que lanzas el servidor.
+
+## Con Docker
+
+Solo necesitas Docker Desktop abierto; no hace falta tener Python instalado.
+
+```powershell
+docker compose up -d --build   # construye la imagen y arranca la API en segundo plano
+docker compose logs -f api     # ver los logs (Ctrl + C para salir)
+docker compose down            # parar y borrar el contenedor (los datos se conservan)
+docker compose down -v         # parar y borrar también los datos
+```
+
+La API queda en http://127.0.0.1:8000/docs. La base de datos vive en el volumen `datos`, fuera del contenedor, así que sobrevive aunque el contenedor se borre o se reconstruya.
+
+Archivos:
+
+- `Dockerfile`: receta para construir la imagen (Python 3.13 + dependencias + código).
+- `.dockerignore`: lo que no se copia a la imagen (`.venv`, `.git`, tests, bases de datos locales…).
+- `compose.yaml`: cómo arrancarla (puerto 8000 y volumen para los datos).
+
+> No uses `fastapi dev` y Docker a la vez: los dos usan el puerto 8000.
 
 ## Calidad: ejecútalo antes de fusionar una rama
 
