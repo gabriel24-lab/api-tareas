@@ -93,6 +93,14 @@ fastapi dev app/main.py
 
 En local, la API usa una `SECRET_KEY` de desarrollo. En producción hay que definir una de verdad (ver Docker).
 
+### Webs que pueden usar la API (CORS)
+
+Los navegadores bloquean las peticiones de una web a otra dirección salvo que la API lo permita. Por defecto se permite la web de Angular en desarrollo (`http://localhost:4200`). Para añadir otras, define la variable `ORIGENES_PERMITIDOS` con las direcciones separadas por comas:
+
+```powershell
+$env:ORIGENES_PERMITIDOS = "http://localhost:4200,https://mi-web.com"
+```
+
 ## Cambiar las tablas: migraciones con Alembic
 
 Ejemplo para añadir un campo `prioridad` a las tareas:
