@@ -1,0 +1,11 @@
+# Lo que NO se copia a la imagen de Docker.
+.venv/
+.git/
+.idea/
+__pycache__/
+*.pyc
+*.db
+.env
+tests/
+.pytest_cache/
+.ruff_cache/

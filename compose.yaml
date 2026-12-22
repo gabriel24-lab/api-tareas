@@ -1,0 +1,11 @@
+# Docker Compose: describe cómo arrancar la API con un solo comando.
+services:
+  api:
+    build: .               # construye la imagen con el Dockerfile de esta carpeta
+    ports:
+      - "8000:8000"        # puerto de tu PC : puerto del contenedor
+    volumes:
+      - datos:/app/data    # la base de datos se guarda fuera del contenedor
+
+volumes:
+  datos:                   # volumen con nombre: sobrevive aunque borres el contenedor
