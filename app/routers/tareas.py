@@ -2,8 +2,8 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_session
@@ -37,11 +37,32 @@ def crear_tarea(datos: TareaCrear, sesion: SesionDB):
 
 
 @router.get("", response_model=list[Tarea])
-def listar_tareas(sesion: SesionDB, completada: bool | None = None):
-    """Lista las tareas. Con ?completada=true o ?completada=false las filtra."""
-    consulta = select(TareaDB).order_by(TareaDB.id)
+def listar_tareas(
+    sesion: SesionDB,
+    completada: Annotated[
+        bool | None, Query(description="true = solo completadas, false = solo pendientes")
+    ] = None,
+    buscar: Annotated[
+        str | None,
+        Query(min_length=1, max_length=100, description="Texto a buscar en título o descripción"),
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=100, description="Cuántas tareas devolver")] = 20,
+    offset: Annotated[int, Query(ge=0, description="Cuántas tareas saltar")] = 0,
+):
+    """Lista las tareas, con filtros opcionales y paginación.
+
+    Ejemplo: /tareas?buscar=pan&completada=false&limit=10&offset=20
+    devuelve las tareas pendientes que contienen "pan", de la 21 a la 30.
+    """
+    consulta = select(TareaDB)
     if completada is not None:
         consulta = consulta.where(TareaDB.completada == completada)
+    if buscar is not None:
+        patron = f"%{buscar}%"
+        consulta = consulta.where(
+            or_(TareaDB.titulo.ilike(patron), TareaDB.descripcion.ilike(patron))
+        )
+    consulta = consulta.order_by(TareaDB.id).limit(limit).offset(offset)
     return sesion.scalars(consulta).all()
 
 
